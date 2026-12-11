@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Guia Anti-Golpes Interativo — Nexus Cybersecurity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efec; --bg2:#dde7e1; --card:#ffffff; --card2:#f2f6f3; --ink:#10222b; --muted:#4a5f68; --line:#cbd8d2;
+  --teal:#0b6e5d; --teal2:#0a4f43; --amber:#e9a426; --amber-bg:#fdf3d7;
+  --green:#137a3a; --green-bg:#e2f3e6; --red:#b42318; --red-bg:#fdeceb;
+  --navy:#0d2530; --shadow:0 10px 30px rgba(13,37,48,.10);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0a151b; --bg2:#0d1d24; --card:#12242d; --card2:#162c36; --ink:#eef6f3; --muted:#a8bcc2; --line:#28424d; --teal:#2ec4a6; --teal2:#7fe3cd; --amber:#f2b93b; --amber-bg:#2b2410; --green:#4ade80; --green-bg:#123524; --red:#ff8a7a; --red-bg:#3a1712; --navy:#08141a; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Barlow",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.55}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+a{color:var(--teal)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 56px}
+
+/* HERO */
+.hero{background:var(--navy);color:#eef7f4;border-bottom:4px solid var(--amber)}
+.hero-inner{max-width:1060px;margin:0 auto;padding:28px 18px 26px}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shield{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:var(--amber);display:grid;place-items:center}
+.brand-name{font-family:"Barlow Condensed",sans-serif;font-size:1.35rem;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.brand-sub{font-size:.82rem;color:#b9d2cc;letter-spacing:.02em}
+.hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(2.4rem,6vw,4rem);line-height:.95;letter-spacing:.01em;margin:20px 0 10px;text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero p.lead{max-width:640px;font-size:1.08rem;color:#d6e6e1;margin:0 0 14px}
+.byline{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:.92rem}
+.byline strong{color:#fff}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.chip{background:#fff;color:#10222b;border-radius:12px;padding:10px 14px;font-weight:700;font-size:.92rem;display:flex;gap:8px;align-items:center}
+.chip span{color:var(--teal);font-family:"Barlow Condensed",sans-serif;font-size:1.25rem;line-height:1}
+
+/* TABS */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px}
+.tabs-inner{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow)}
+.tab-btn{flex:1 1 auto;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.95rem;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:44px;white-space:nowrap}
+.tab-btn[aria-selected="true"]{background:var(--navy);color:#fff}
+.tab-btn:focus-visible,.opt-btn:focus-visible,.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(max-width:640px){ .tabs-inner{border-radius:18px} .tab-btn{flex:1 1 44%;white-space:normal} }
+
+/* PANELS */
+.panel{display:none;animation:fadeIn .35s ease both}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){ .panel{animation:none} *{transition:none!important} }
+
+.section-head{margin:22px 0 14px}
+.section-head h2{font-family:"Barlow Condensed",sans-serif;font-size:2rem;line-height:1;text-transform:uppercase;margin:0 0 6px;letter-spacing:.02em}
+.section-head p{margin:0;color:var(--muted);max-width:680px}
+
+/* SIMULATOR */
+.sim-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.sim-top{padding:18px 18px 0}
+.progress-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;font-size:.92rem}
+.progress-row .score{color:var(--teal)}
+.progress-track{height:12px;background:var(--card2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width .5s ease}
+.sim-body{padding:18px}
+.tag{display:inline-block;background:var(--amber-bg);color:var(--ink);border:1px solid var(--amber);font-weight:800;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.sim-body h3{font-size:1.45rem;line-height:1.2;margin:12px 0 8px}
+.story{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.phone{max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.phone-head{font-size:.82rem;color:var(--muted);border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
+.bubble{background:var(--green-bg);border-radius:4px 14px 14px 14px;padding:12px 14px;font-size:.98rem}
+.bubble.alt{background:var(--amber-bg)}
+.story p{margin:10px 0 0}
+.question{font-weight:800;font-size:1.08rem;margin:18px 0 10px}
+.options{display:grid;gap:10px}
+.opt-btn{text-align:left;font:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;font-weight:600;display:flex;gap:12px;align-items:flex-start;min-height:52px;width:100%}
+.opt-btn .letter{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+.opt-btn:hover:not(:disabled){border-color:var(--teal)}
+.opt-btn:disabled{cursor:default;opacity:1}
+.opt-btn.correct{border-color:var(--green);background:var(--green-bg);animation:pop .35s ease}
+.opt-btn.wrong{border-color:var(--red);background:var(--red-bg);animation:shake .4s ease}
+@keyframes pop{0%{transform:scale(.985)}60%{transform:scale(1.012)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.feedback{display:none;margin-top:16px;border-radius:14px;padding:16px;border:1px solid}
+.feedback.show{display:block;animation:fadeIn .3s ease both}
+.feedback.ok{background:var(--green-bg);border-color:var(--green)}
+.feedback.bad{background:var(--red-bg);border-color:var(--red)}
+.feedback h4{margin:0 0 6px;font-size:1.1rem}
+.feedback p{margin:0 0 8px}
+.feedback .proc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sim-actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:800;border-radius:999px;padding:12px 20px;min-height:48px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+.btn.secondary{background:transparent;color:var(--ink)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#1a1400}
+.result{display:none;text-align:center;padding:28px 18px 24px}
+.result.show{display:block;animation:fadeIn .4s ease both}
+.result .big{font-family:"Barlow Condensed",sans-serif;font-size:4.2rem;line-height:1;color:var(--teal)}
+.result h3{font-size:1.5rem;margin:8px 0}
+.result p{max-width:520px;margin:0 auto 16px;color:var(--muted)}
+
+/* GUIDE CARDS */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card.wide{grid-column:1/-1}
+.card h3{margin:0 0 8px;font-size:1.22rem;line-height:1.25;display:flex;gap:10px;align-items:flex-start}
+.card h3 .ico{flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:1rem}
+.card p{margin:0 0 8px;color:var(--muted)}
+.card ul,.card ol{margin:8px 0 0;padding-left:20px}
+.card li{margin:6px 0}
+.card li::marker{color:var(--teal);font-weight:800}
+.alert-box{background:var(--amber-bg);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:.96rem}
+.rules{display:grid;gap:8px;margin-top:10px}
+.rule{display:flex;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rule b.num{font-family:"Barlow Condensed",sans-serif;font-size:1.5rem;color:var(--teal);line-height:1;flex:0 0 28px}
+.mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(max-width:560px){.mini-grid{grid-template-columns:1fr}}
+.mini{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mini strong{display:block;margin-bottom:4px}
+.mini p{font-size:.94rem}
+
+/* CHECKLIST */
+.check-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.check-count{font-family:"Barlow Condensed",sans-serif;font-size:1.6rem;letter-spacing:.02em}
+.check-item{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--card2);cursor:pointer;min-height:56px}
+.check-item input{width:24px;height:24px;flex:0 0 24px;margin-top:2px;accent-color:var(--teal);cursor:pointer}
+.check-item.done{border-color:var(--green);background:var(--green-bg)}
+.check-item strong{display:block}
+.check-item span{color:var(--muted);font-size:.95rem}
+.done-banner{display:none;margin-top:16px;background:var(--green-bg);border:1px solid var(--green);border-radius:14px;padding:16px;text-align:center;font-weight:700;animation:pop .35s ease}
+.done-banner.show{display:block}
+
+/* ROUTINE */
+.routine-list{display:grid;gap:14px}
+.day-row{display:grid;grid-template-columns:150px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+@media(max-width:640px){.day-row{grid-template-columns:1fr}}
+.day-label{font-family:"Barlow Condensed",sans-serif;font-size:1.3rem;text-transform:uppercase;color:var(--teal);line-height:1.1}
+.day-row ul{margin:6px 0 0;padding-left:20px}
+.day-row li{margin:5px 0}
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.92rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <div class="shield" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11C7.5 20.3 4 16 4 11V5l8-3z" fill="#0d2530"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#e9a426" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><div class="brand-name">Nexus Cybersecurity</div><div class="brand-sub">Segurança digital para pequenas empresas</div></div>
+    </div>
+    <h1>Guia <em>anti-golpes</em><br>interativo</h1>
+    <p class="lead">Aprenda a reconhecer os golpes mais comuns contra lojas e pequenas empresas, treine com situações reais no simulador e deixe sua rotina protegida — em português simples, sem enrolação.</p>
+    <div class="byline">Feito por <strong>Pedro Leal</strong> · Nexus Cybersecurity</div>
+    <div class="hero-stats" aria-label="Conteúdo do guia">
+      <div class="chip"><span>5</span> cenários no simulador</div>
+      <div class="chip"><span>7</span> regras de ouro</div>
+      <div class="chip"><span>6</span> itens no checklist rápido</div>
+      <div class="chip"><span>7</span> passos se cair no golpe</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" aria-label="Abas do guia">
+    <div class="tabs-inner" role="tablist">
+      <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-simulador" id="tab-simulador" data-tab="simulador">🎯 Simulador</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-guia" id="tab-guia" data-tab="guia">📖 Guia completo</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-checklist" id="tab-checklist" data-tab="checklist">✅ Checklist rápido</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-rotina" id="tab-rotina" data-tab="rotina">🛡️ Rotina de prevenção</button>
+    </div>
+  </nav>
+
+  <!-- SIMULADOR -->
+  <section class="panel active" id="panel-simulador" role="tabpanel" aria-labelledby="tab-simulador">
+    <div class="section-head">
+      <h2>Simulador de golpes</h2>
+      <p>Você vai receber 5 situações que acontecem de verdade no dia a dia de uma loja. Leia com calma, escolha o que você faria e veja na hora se acertou — e por quê.</p>
+    </div>
+    <div class="sim-card">
+      <div id="sim-quiz">
+        <div class="sim-top">
+          <div class="progress-row"><span id="progress-label">Cenário 1 de 5</span><span class="score" id="live-score" aria-live="polite">Placar: 0 acertos</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Progresso do simulador" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+        <div class="sim-body" id="sim-body"></div>
+      </div>
+      <div class="result" id="sim-result" aria-live="polite"></div>
+    </div>
+    <p style="color:var(--muted);font-size:.94rem;margin-top:12px">Dica: na vida real, golpista sempre tem pressa. Aqui você pode pensar sem pressa — aproveite para treinar o olhar.</p>
+  </section>
+
+  <!-- GUIA COMPLETO -->
+  <section class="panel" id="panel-guia" role="tabpanel" aria-labelledby="tab-guia">
+    <div class="section-head">
+      <h2>Guia completo</h2>
+      <p>Tudo o que você precisa saber para reconhecer cada golpe, o que o golpista quer que você faça e qual é a atitude certa.</p>
+    </div>
+    <div class="grid">
+
+      <article class="card wide">
+        <h3><span class="ico">🎯</span> Por que pequenas empresas são alvo?</h3>
+        <p>Golpista não escolhe só empresa grande. Loja pequena costuma ser alvo justamente porque:</p>
+        <ul>
+          <li><strong>Movimenta Pix todo dia</strong> e precisa liberar produto rápido — o golpista explora essa pressa.</li>
+          <li><strong>A mesma pessoa faz tudo:</strong> atende, vende, paga boleto e mexe no banco. Não há uma segunda conferência.</li>
+          <li><strong>Usa o celular pessoal para tudo:</strong> WhatsApp da loja, banco e redes sociais no mesmo aparelho, muitas vezes sem senha forte.</li>
+          <li><strong>Expõe dados sem perceber:</strong> CNPJ, nome do sócio, fornecedores e horários aparecem em redes sociais e no Google — o golpista usa isso para parecer legítimo.</li>
+          <li><strong>Raramente tem rotina de segurança:</strong> sem backup, sem verificação em duas etapas e sem combinação prévia com a equipe sobre pedidos de dinheiro.</li>
+        </ul>
+        <div class="alert-box"><strong>Boa notícia:</strong> a maioria dos golpes contra pequenas empresas não usa tecnologia avançada. Usa pressa, distração e confiança. Quem conhece os sinais, não cai.</div>
+      </article>
+
+      <article class="card wide">
+        <h3><span class="ico">⭐</span> As 7 regras de ouro</h3>
+        <p>Se você guardar só uma parte deste guia, guarde esta. Cole na parede do caixa e combine com toda a equipe:</p>
+        <div class="rules">
+          <div class="rule"><b class="num">1</b><div><strong>Desconfie da pressa.</strong> “É urgente”, “só hoje”, “não conta para ninguém” são frases de golpe. Pedido legítimo espera 5 minutos de conferência.</div></div>
+          <div class="rule"><b class="num">2</b><div><strong>Confira pelo canal oficial.</strong> Recebeu cobrança, aviso ou pedido? Não use o telefone ou link da mensagem. Ligue para o número que você já tem salvo ou abra o aplicativo oficial.</div></div>
+          <div class="rule"><b class="num">3</b><div><strong>Dinheiro só depois de confirmar na conta.</strong> Comprovante não é pagamento. Só libere produto ou serviço quando o valor aparecer no extrato da sua conta.</div></div>
+          <div class="rule"><b class="num">4</b><div><strong>Nunca passe código para ninguém.</strong> Código de WhatsApp, SMS ou token do banco é só seu. Banco, suporte e operadora nunca pedem código por telefone ou mensagem.</div></div>
+          <div class="rule"><b class="num">5</b><div><strong>Confirme pedido de dinheiro por ligação de voz.</strong> Se sócio, funcionário ou fornecedor pedir Pix por mensagem de um número novo, ligue para o número antigo antes de transferir qualquer valor.</div></div>
+          <div class="rule"><b class="num">6</b><div><strong>Não clique em link para “resolver problema”.</strong> Banco não manda link para desbloquear conta, atualizar cadastro ou cancelar Pix. Abra o aplicativo digitando você mesmo.</div></div>
+          <div class="rule"><b class="num">7</b><div><strong>Na dúvida, pare e pergunte.</strong> Não existe vergonha em travar uma operação para conferir. Prejuízo de golpe, sim, é difícil de recuperar.</div></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3><span class="ico">✉️</span> Phishing: mensagem falsa que pesca seus dados</h3>
+        <p><strong>Como funciona:</strong> chega SMS, e-mail ou mensagem dizendo que há um Pix agendado, conta bloqueada, compra não reconhecida ou prêmio. O link leva a uma página falsa, igualzinha à do banco, que rouba sua senha — ou instala um programa espião.</p>
+        <p><strong>Sinais de alerta:</strong></p>
+        <ul>
+          <li>Remetente estranho, número curto ou e-mail com letras trocadas.</li>
+          <li>Link diferente do site oficial (ex.: “banco-seguro-login.com”).</li>
+          <li>Texto com urgência, ameaça de bloqueio ou erros de português.</li>
+          <li>Pedido para digitar senha, CPF e código na mesma tela.</li>
+        </ul>
+        <p><strong>Atitude certa:</strong> não clique. Abra o aplicativo do banco digitando você mesmo e confira lá. Se não houver nada, apague a mensagem.</p>
+      </article>
+
+      <article class="card">
+        <h3><span class="ico">🧾</span> Boleto falso e “mudança de banco”</h3>
+        <p><strong>Como funciona:</strong> o golpista descobre quem são seus fornecedores e envia um boleto quase igual ao verdadeiro — ou um e-mail avisando que “mudamos de banco, pague neste novo boleto”. O dinheiro vai para a conta do golpista.</p>
+        <p><strong>Sinais de alerta:</strong></p>
+        <ul>
+          <li>Aviso de troca de banco ou conta feito só por e-mail/mensagem.</li>
+          <li>Nome do beneficiário diferente do fornecedor de sempre.</li>
+          <li>Desconto “especial” para pagar hoje no boleto novo.</li>
+          <li>E-mail parecido, mas com um detalhe trocado no domínio.</li>
+        </ul>
+        <p><strong>Atitude certa:</strong> antes de pagar, confira o nome do beneficiário na tela de confirmação do banco e ligue para o fornecedor no telefone de sempre. Mudança de conta só vale se confirmada por ligação.</p>
+      </article>
+
+      <article class="card">
+        <h3><span class="ico">💬</span> WhatsApp clonado e o “número novo”</h3>
+        <p><strong>Como funciona:</strong> de duas formas. Na clonagem, o golpista pede o código de 6 dígitos e assume sua conta. No golpe do “número novo”, ele usa sua foto e seu nome em outro número e manda: “Oi, troquei de número. Preciso de um Pix urgente.” — para seus contatos, clientes ou até fingindo ser seu sócio.</p>
+        <p><strong>Sinais de alerta:</strong></p>
+        <ul>
+          <li>Número novo com foto conhecida pedindo dinheiro.</li>
+          <li>História que impede ligação: “estou em reunião”, “celular quebrado”.</li>
+          <li>Pedido para pagar conta de terceiro ou fazer Pix “rapidinho”.</li>
+          <li>Alguém pedindo o código que chegou por SMS.</li>
+        </ul>
+        <p><strong>Atitude certa:</strong> ligue de voz para o número antigo da pessoa. Ative a confirmação em duas etapas do WhatsApp (Configurações → Conta) e nunca compartilhe código.</p>
+      </article>
+
+      <article class="card">
+        <h3><span class="ico">💸</span> Pix e comprovante falso na loja</h3>
+        <p><strong>Como funciona:</strong> o “cliente” mostra um comprovante na tela do celular — imagem editada ou de um agendamento que será cancelado — e sai com o produto. Outra versão: paga um valor menor e edita o valor na imagem.</p>
+        <p><strong>Sinais de alerta:</strong></p>
+        <ul>
+          <li>Cliente com pressa para sair da loja.</li>
+          <li>Comprovante mostrado só como foto/print, sem abrir o aplicativo.</li>
+          <li>“Já agendei, cai daqui a pouco” em horário de movimento.</li>
+          <li>Valor, nome ou banco diferentes do combinado.</li>
+        </ul>
+        <p><strong>Atitude certa:</strong> produto só sai quando o valor aparecer na conta da loja, conferido por quem atende. Agendamento não é pagamento. Com a maquininha ou a conta aberta na tela, a conferência leva segundos.</p>
+      </article>
+
+      <article class="card">
+        <h3><span class="ico">🎭</span> Falso fornecedor, falso banco e falso suporte</h3>
+        <p><strong>Como funciona:</strong> alguém se apresenta como fornecedor, gerente do banco, suporte da maquininha ou técnico de sistema. Pede para instalar um programa de acesso remoto, “atualizar o cadastro” ou confirmar dados — e, com acesso ao seu computador ou celular, faz transferências na hora.</p>
+        <p><strong>Sinais de alerta:</strong></p>
+        <ul>
+          <li>Ligação ou mensagem que você não solicitou.</li>
+          <li>Pedido para instalar AnyDesk, TeamViewer ou outro acesso remoto.</li>
+          <li>Pedido de senha, código ou foto do cartão.</li>
+          <li>Pressa e ameaça: “sua conta será bloqueada agora”.</li>
+        </ul>
+        <p><strong>Atitude certa:</strong> desligue. Banco e suporte de verdade não pedem acesso remoto nem código. Se tiver dúvida, ligue você para o número oficial no verso do cartão ou no contrato.</p>
+      </article>
+
+      <article class="card">
+        <h3><span class="ico">⚠️</span> Outros golpes que atingem pequenas empresas</h3>
+        <div class="mini-grid">
+          <div class="mini"><strong>Loja falsa / anúncio falso</strong><p>Site ou perfil que copia uma marca conhecida, com preço bom demais. Confira CNPJ, endereço e desconfie de pagamento só por Pix antecipado.</p></div>
+          <div class="mini"><strong>Golpe da maquininha</strong><p>Troca da sua maquininha por uma do golpista, visor adulterado ou “técnico” que pede a senha digitada. Nunca digite sua senha a pedido de terceiros e confira o equipamento.</p></div>
+          <div class="mini"><strong>Link com vírus</strong><p>“Nota fiscal”, “comprovante” ou “planilha” em anexo que instala programa espião. Não abra anexo inesperado — confirme com quem enviou.</p></div>
+          <div class="mini"><strong>Falsa vaga / falso funcionário</strong><p>Anúncio de vaga ou “taxa de treinamento” para roubar dados de candidatos e da empresa. Processo seletivo de verdade não cobra taxa.</p></div>
+          <div class="mini"><strong>QR Code trocado</strong><p>Adesivo com QR Code do golpista colado sobre o seu na vitrine ou no balcão. Confira o adesivo da loja com frequência e confirme o nome de quem recebe antes de divulgar o código.</p></div>
+          <div class="mini"><strong>Falso cliente com troco / estorno</strong><p>Pedido de “estorno” para outra conta diferente da que pagou. Estorno deve voltar sempre para a conta de origem, pelo mesmo canal da venda.</p></div>
+        </div>
+      </article>
+
+      <article class="card wide">
+        <h3><span class="ico">🚨</span> Caiu no golpe? O que fazer — 7 passos</h3>
+        <p>Rapidez faz diferença. Faça nesta ordem, sem vergonha: quanto antes agir, maior a chance de bloquear o dinheiro e proteger suas contas.</p>
+        <ol>
+          <li><strong>Avise o banco imediatamente.</strong> Ligue pelo número oficial, conte que foi golpe e peça o bloqueio da transferência. Para Pix, peça a abertura do pedido de devolução pelo mecanismo do Banco Central (MED) — o banco registra na hora.</li>
+          <li><strong>Bloqueie cartões e contas afetadas</strong> pelo aplicativo ou pela central, e troque as senhas a partir de um aparelho seguro.</li>
+          <li><strong>Guarde todas as provas:</strong> prints das conversas, comprovantes, números de telefone, links, boletos e horários. Não apague nada.</li>
+          <li><strong>Faça boletim de ocorrência</strong> — pode ser pela delegacia eletrônica do seu estado. Leve as provas salvas.</li>
+          <li><strong>Proteja o WhatsApp e os e-mails:</strong> troque senhas, ative a verificação em duas etapas e encerre sessões abertas em outros aparelhos.</li>
+          <li><strong>Avise quem pode ser afetado:</strong> sócios, equipe, clientes e fornecedores. Se o golpe usou seu número ou sua conta, outras pessoas podem ser as próximas vítimas.</li>
+          <li><strong>Desconfie da “recuperação milagrosa”.</strong> Depois do golpe, costuma aparecer quem promete recuperar o dinheiro cobrando taxa adiantada. É um segundo golpe. Trate só com seu banco e com a polícia.</li>
+        </ol>
+      </article>
+
+      <article class="card wide">
+        <h3><span class="ico">🔁</span> Rotina de prevenção em resumo</h3>
+        <p>Prevenção não é um projeto, é um hábito. O essencial:</p>
+        <ul>
+          <li><strong>Senhas:</strong> longas, diferentes para cada conta, guardadas em local seguro — nunca no bloco de notas do celular da loja.</li>
+          <li><strong>Verificação em duas etapas (2FA):</strong> ativada no WhatsApp, e-mail, redes sociais e banco de toda a equipe.</li>
+          <li><strong>Atualizações:</strong> celular, computador e aplicativos sempre atualizados — atualização corrige brechas que golpista usa.</li>
+          <li><strong>Backup:</strong> cópia das informações importantes (clientes, estoque, financeiro) em outro local, testada de tempos em tempos.</li>
+          <li><strong>Acesso mínimo:</strong> cada pessoa acessa só o que precisa para trabalhar. Ex-funcionário sai, acesso sai junto.</li>
+          <li><strong>Conversa com a equipe:</strong> 10 minutos de conversa sobre golpes valem mais que qualquer programa. Veja a aba “Rotina de prevenção” para o passo a passo.</li>
+        </ul>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section class="panel" id="panel-checklist" role="tabpanel" aria-labelledby="tab-checklist">
+    <div class="section-head">
+      <h2>Checklist rápido</h2>
+      <p>Seis conferências que você faz hoje, em poucos minutos. Marque cada item conforme for conferindo de verdade — sem pressa, sem “marcar por marcar”.</p>
+    </div>
+    <div class="check-card">
+      <div class="check-count" id="check-count" aria-live="polite">0 de 6 itens conferidos</div>
+      <div class="progress-track" role="progressbar" aria-label="Progresso do checklist" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="check-bar"><div class="progress-fill" id="check-fill"></div></div>
+      <div id="check-list">
+        <label class="check-item"><input type="checkbox" class="check-input"><span><strong>Verificação em duas etapas ativada no WhatsApp da loja</strong><span>Configurações → Conta → Confirmação em duas etapas. Faça o mesmo no e-mail e nas redes sociais.</span></span></label>
+        <label class="check-item"><input type="checkbox" class="check-input"><span><strong>Regra do Pix combinada com a equipe</strong><span>Produto só sai da loja quando o valor aparece na conta — comprovante e agendamento não valem como pagamento.</span></span></label>
+        <label class="check-item"><input type="checkbox" class="check-input"><span><strong>Telefones oficiais salvos e conferidos</strong><span>Banco, fornecedores e operadora salvos na agenda a partir de contratos e cartões — nunca a partir de mensagens recebidas.</span></span></label>
+        <label class="check-item"><input type="checkbox" class="check-input"><span><strong>Palavra-código combinada com sócios e equipe</strong><span>Uma palavra secreta para confirmar pedidos urgentes de dinheiro feitos por mensagem. Sem a palavra, não transfere.</span></span></label>
+        <label class="check-item"><input type="checkbox" class="check-input"><span><strong>QR Code e maquininha da loja conferidos</strong><span>Adesivo de QR Code sem sobreposição, nome do recebedor correto e maquininha sem sinais de troca ou adulteração.</span></span></label>
+        <label class="check-item"><input type="checkbox" class="check-input"><span><strong>Backup das informações importantes feito</strong><span>Clientes, estoque e financeiro copiados para outro local seguro — e você sabe onde a cópia está.</span></span></label>
+      </div>
+      <div class="done-banner" id="check-done" role="status">🎉 Tudo conferido! Sua loja passou nas 6 verificações rápidas de hoje. Repita este checklist toda semana — golpe novo aparece toda hora, e quem confere sempre, não cai.</div>
+    </div>
+  </section>
+
+  <!-- ROTINA -->
+  <section class="panel" id="panel-rotina" role="tabpanel" aria-labelledby="tab-rotina">
+    <div class="section-head">
+      <h2>Rotina de prevenção</h2>
+      <p>Segurança que funciona é a que cabe na agenda. Esta rotina é simples de propósito: pouco tempo, toda semana, sem depender de ninguém de fora.</p>
+    </div>
+    <div class="routine-list">
+      <div class="day-row"><div class="day-label">Todo dia<br><small style="font-size:.85rem;text-transform:none;letter-spacing:0">2 minutos</small></div><div><strong>No caixa e no celular</strong><ul><li>Conferir todo Pix direto na conta antes de liberar o produto.</li><li>Olhar o QR Code da loja: adesivo íntegro, sem nada colado por cima.</li><li>Não deixar o celular da loja desbloqueado no balcão.</li></ul></div></div>
+      <div class="day-row"><div class="day-label">Toda semana<br><small style="font-size:.85rem;text-transform:none;letter-spacing:0">15 minutos</small></div><div><strong>Revisão rápida</strong><ul><li>Refazer o checklist rápido deste guia (aba anterior).</li><li>Conferir o extrato em busca de cobrança ou transferência que ninguém reconhece.</li><li>Verificar se há atualização pendente no celular, no computador e nos aplicativos — e instalar.</li><li>Comentar com a equipe um golpe que esteja circulando (vale reler um cenário do simulador juntos).</li></ul></div></div>
+      <div class="day-row"><div class="day-label">Todo mês<br><small style="font-size:.85rem;text-transform:none;letter-spacing:0">30 minutos</small></div><div><strong>Organização</strong><ul><li><strong>Senhas:</strong> trocar a senha de qualquer conta compartilhada quando alguém sair da equipe; garantir senha diferente para banco, e-mail e redes sociais.</li><li><strong>2FA:</strong> confirmar que a verificação em duas etapas continua ativa em todas as contas da empresa.</li><li><strong>Backup:</strong> fazer a cópia do mês (clientes, estoque, financeiro) e testar se ela abre.</li><li><strong>Acesso mínimo:</strong> revisar quem tem acesso a banco, redes sociais e sistemas — e remover o que não é mais necessário.</li></ul></div></div>
+      <div class="day-row"><div class="day-label">Conversa com a equipe<br><small style="font-size:.85rem;text-transform:none;letter-spacing:0">10 min / mês</small></div><div><strong>Ninguém cai sozinho — e ninguém se protege sozinho</strong><ul><li>Reunir a equipe e refazer um cenário do simulador em voz alta: “o que você faria?”</li><li>Relembrar as combinações: Pix só após cair na conta, pedido de dinheiro só com palavra-código e ligação de voz, código de verificação nunca se compartilha.</li><li>Deixar claro: quem desconfiar de algo e travar a operação para conferir será elogiado, nunca punido — mesmo se for alarme falso.</li><li>Anotar qualquer tentativa de golpe que a loja recebeu no mês. Padrão repetido é sinal de alerta para todos.</li></ul></div></div>
+      <div class="day-row"><div class="day-label">Quando algo mudar</div><div><strong>Momentos de atenção extra</strong><ul><li><strong>Funcionário saiu?</strong> Troque senhas compartilhadas e remova acessos no mesmo dia.</li><li><strong>Trocou de celular ou número?</strong> Avise clientes e fornecedores pelos canais antigos e atualize os cadastros.</li><li><strong>Fornecedor mudou de conta?</strong> Só aceite após ligação de voz para o número de sempre.</li><li><strong>Promoção ou data de muito movimento?</strong> Reforce a regra do Pix na conta: é no movimento que o comprovante falso aparece.</li></ul></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <span><strong>Nexus Cybersecurity</strong> · Guia Anti-Golpes Interativo · por Pedro Leal</span>
+    <span>Em caso de golpe, ligue imediatamente para o seu banco pelo número oficial e registre boletim de ocorrência.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  // ---------- TABS ----------
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabBtns.forEach(function(b){ b.setAttribute('aria-selected','false'); });
+      btn.setAttribute('aria-selected','true');
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      document.getElementById('panel-' + btn.getAttribute('data-tab')).classList.add('active');
+      window.scrollTo({top: document.querySelector('.tabs').offsetTop - 8, behavior:'smooth'});
+    });
+  });
+
+  // ---------- SIMULATOR ----------
+  var scenarios = [
+    {
+      tag: 'Cenário 1 · SMS falso',
+      title: 'O “Pix agendado” que você não fez',
+      phoneFrom: 'SMS · 28550',
+      phoneTime: 'agora',
+      bubble: 'BANCO: Pix de R$ 1.899,00 AGENDADO para hoje. Se nao reconhece, cancele agora: banc0-seguro-cancelar.com/cancelar',
+      story: 'Você não agendou Pix nenhum. A mensagem chegou no celular da loja no meio da tarde, com link para “cancelar”.',
+      question: 'O que você faz?',
+      options: [
+        'Clico no link e digito meus dados para cancelar o Pix a tempo',
+        'Não clico. Abro o aplicativo do meu banco digitando eu mesmo e confiro se existe algum Pix agendado',
+        'Ligo para o número que enviou o SMS e peço para cancelarem'
+      ],
+      correct: 1,
+      why: 'Banco não cancela Pix por link de SMS. A página do link é falsa e foi feita para roubar sua senha: depois de digitar, o golpista entra na sua conta de verdade.',
+      proc: '<strong>Procedimento correto:</strong> nunca clique em link de SMS para “cancelar” ou “desbloquear” nada. Abra o aplicativo oficial do banco por conta própria e confira o extrato e os agendamentos. Se não houver nada, apague a mensagem.'
+    },
+    {
+      tag: 'Cenário 2 · Boleto falso',
+      title: 'O fornecedor que “mudou de banco”',
+      phoneFrom: 'E-mail · Financeiro do fornecedor',
+      phoneTime: 'hoje, 9h12',
+      bubble: 'Prezado cliente, mudamos de banco. Desconsidere o boleto anterior e pague o anexo, com 5% de desconto somente hoje.',
+      bubbleAlt: true,
+      story: 'O e-mail parece ser do seu fornecedor de sempre e o boleto anexo é quase idêntico ao dos outros meses — só muda o banco recebedor.',
+      question: 'Antes de pagar, o que você faz?',
+      options: [
+        'Pago logo para aproveitar os 5% de desconto de hoje',
+        'Confiro o nome do beneficiário na tela do banco e ligo para o fornecedor no telefone de sempre para confirmar a mudança',
+        'Respondo ao e-mail pedindo confirmação e, se responderem “sim”, pago'
+      ],
+      correct: 1,
+      why: 'Responder ao mesmo e-mail não confirma nada — quem responde pode ser o próprio golpista. E o desconto “só hoje” é a pressa clássica para você não conferir.',
+      proc: '<strong>Procedimento correto:</strong> mudança de banco ou de conta de fornecedor só vale depois de ligação de voz para o número que você já tinha salvo. Na tela de pagamento, confira sempre se o beneficiário é a empresa certa antes de confirmar.'
+    },
+    {
+      tag: 'Cenário 3 · WhatsApp',
+      title: 'O “número novo” do seu sócio',
+      phoneFrom: 'WhatsApp · número desconhecido',
+      phoneTime: 'agora',
+      bubble: 'Oi! Sou eu, troquei de numero. To no meio de uma reuniao e preciso que voce faca um Pix de R$ 2.400 pra um fornecedor agora. Depois te explico, nao consigo falar.',
+      story: 'A foto do perfil é a do seu sócio e o jeito de escrever parece com o dele. Mas o número é novo — e ele pede para você não ligar.',
+      question: 'Qual é a atitude certa?',
+      options: [
+        'Faço o Pix rápido, porque sócio em reunião não pode esperar',
+        'Peço a palavra-código combinada e ligo de voz para o número antigo do sócio antes de qualquer transferência',
+        'Peço uma foto dele segurando um papel para confirmar a identidade'
+      ],
+      correct: 1,
+      why: 'Foto e nome qualquer um copia das redes sociais. E “não consigo falar” é justamente a desculpa para você não fazer a única conferência que desmascara o golpe: a ligação para o número verdadeiro.',
+      proc: '<strong>Procedimento correto:</strong> pedido de dinheiro por número novo só anda depois de ligação de voz para o número antigo e da palavra-código combinada entre vocês. Sem isso, não transfira — nem “só dessa vez”.'
+    },
+    {
+      tag: 'Cenário 4 · Na loja',
+      title: 'O comprovante Pix “perfeito”',
+      phoneFrom: 'No balcão da sua loja',
+      phoneTime: 'sábado, loja cheia',
+      bubble: 'Pronto, paguei! Olha o comprovante aqui na tela. Tô com pressa, pode embrulhar?',
+      bubbleAlt: true,
+      story: 'Um cliente compra um produto de R$ 650, mostra um comprovante bonito na tela do celular dele e já vai saindo com a sacola. Na conta da loja, ainda não apareceu nada.',
+      question: 'O que você (ou quem atende) faz?',
+      options: [
+        'Libero o produto — o comprovante está na tela, com meu nome e o valor certo',
+        'Peço um instante, confiro a conta da loja no meu celular e só libero quando os R$ 650 aparecerem no extrato',
+        'Anoto o telefone dele e libero, para não perder a venda nem criar fila'
+      ],
+      correct: 1,
+      why: 'Comprovante em tela pode ser imagem editada ou Pix apenas agendado (que pode ser cancelado). Nome e valor certos não provam pagamento — quem prova é o dinheiro na sua conta.',
+      proc: '<strong>Procedimento correto:</strong> regra da loja, sem exceção: produto só sai quando o valor aparece no extrato da conta da loja, conferido por quem atende. A conferência leva segundos e pode ser feita com a conta aberta na tela durante o atendimento.'
+    },
+    {
+      tag: 'Cenário 5 · Falso suporte',
+      title: 'O “suporte” que pede acesso e código',
+      phoneFrom: 'Ligação · “Suporte do banco”',
+      phoneTime: 'agora',
+      bubble: 'Detectamos uma tentativa de fraude na sua conta. Instale o aplicativo de suporte que vou indicar, me passe o código que chegou por SMS e não desligue.',
+      story: 'A pessoa do outro lado sabe seu nome e o nome da sua empresa, fala com segurança e diz que, se você não fizer isso agora, a conta será bloqueada.',
+      question: 'Como você reage?',
+      options: [
+        'Instalo o aplicativo e passo o código — melhor resolver antes do bloqueio',
+        'Não instalo nada, não passo código nenhum, desligo e ligo eu mesmo para o número oficial do banco',
+        'Passo só o código, mas não instalo aplicativo nenhum'
+      ],
+      correct: 1,
+      why: 'Código de SMS é a chave da sua conta: com ele (e com acesso remoto ao seu aparelho), o golpista faz transferências na hora, falando com você. Saber seu nome e o da empresa não prova nada — esses dados circulam em cadastros e redes sociais.',
+      proc: '<strong>Procedimento correto:</strong> banco e suporte de verdade nunca pedem instalação de acesso remoto, senha ou código por telefone. Desligue e ligue você para o número oficial — no verso do cartão ou no aplicativo. Se houver fraude de verdade, ela aparece lá.'
+    }
+  ];
+
+  var idx = 0, score = 0, answered = false;
+  var body = document.getElementById('sim-body');
+  var fill = document.getElementById('progress-fill');
+  var bar = document.getElementById('progress-bar');
+  var label = document.getElementById('progress-label');
+  var liveScore = document.getElementById('live-score');
+  var resultBox = document.getElementById('sim-result');
+  var quizBox = document.getElementById('sim-quiz');
+  var letters = ['A','B','C'];
+
+  function updateProgress(){
+    fill.style.width = (idx / scenarios.length * 100) + '%';
+    bar.setAttribute('aria-valuenow', idx);
+    label.textContent = 'Cenário ' + Math.min(idx+1, scenarios.length) + ' de ' + scenarios.length;
+    liveScore.textContent = 'Placar: ' + score + (score === 1 ? ' acerto' : ' acertos');
+  }
+
+  function renderScenario(){
+    answered = false;
+    var s = scenarios[idx];
+    updateProgress();
+    var opts = s.options.map(function(o, i){
+      return '<button class="opt-btn" data-i="' + i + '"><span class="letter">' + letters[i] + '</span><span>' + o + '</span></button>';
+    }).join('');
+    body.innerHTML =
+      '<span class="tag">' + s.tag + '</span>' +
+      '<h3>' + s.title + '</h3>' +
+      '<div class="story"><div class="phone"><div class="phone-head"><span>' + s.phoneFrom + '</span><span>' + s.phoneTime + '</span></div>' +
+      '<div class="bubble' + (s.bubbleAlt ? ' alt' : '') + '">' + s.bubble + '</div></div>' +
+      '<p>' + s.story + '</p></div>' +
+      '<p class="question">' + s.question + '</p>' +
+      '<div class="options" role="group" aria-label="Opções de resposta">' + opts + '</div>' +
+      '<div class="feedback" id="feedback" aria-live="polite"></div>' +
+      '<div class="sim-actions" id="sim-actions"></div>';
+    body.querySelectorAll('.opt-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){ answer(parseInt(btn.getAttribute('data-i'), 10)); });
+    });
+  }
+
+  function answer(chosen){
+    if (answered) return;
+    answered = true;
+    var s = scenarios[idx];
+    var isCorrect = chosen === s.correct;
+    if (isCorrect) score++;
+    var btns = body.querySelectorAll('.opt-btn');
+    btns.forEach(function(b, i){
+      b.disabled = true;
+      if (i === s.correct) b.classList.add('correct');
+      else if (i === chosen) b.classList.add('wrong');
+    });
+    var fb = document.getElementById('feedback');
+    fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'bad');
+    fb.innerHTML = '<h4>' + (isCorrect ? '✅ Acertou! É isso mesmo.' : '❌ Essa era a armadilha.') + '</h4>' +
+      '<p>' + s.why + '</p><div class="proc">' + s.proc + '</div>';
+    fill.style.width = ((idx+1) / scenarios.length * 100) + '%';
+    bar.setAttribute('aria-valuenow', idx+1);
+    liveScore.textContent = 'Placar: ' + score + (score === 1 ? ' acerto' : ' acertos');
+    var actions = document.getElementById('sim-actions');
+    var last = idx === scenarios.length - 1;
+    actions.innerHTML = '<button class="btn" id="next-btn">' + (last ? 'Ver meu resultado' : 'Próximo cenário →') + '</button>';
+    document.getElementById('next-btn').addEventListener('click', function(){
+      idx++;
+      if (idx >= scenarios.length) showResult(); else renderScenario();
+    });
+    fb.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function showResult(){
+    quizBox.style.display = 'none';
+    var msg, title;
+    if (score === 5){ title = 'Olho treinado!'; msg = 'Você reconheceu todas as armadilhas. É exatamente esse olhar que protege sua empresa: compartilhe o simulador com sua equipe e mantenha as combinações em dia.'; }
+    else if (score === 4){ title = 'Muito bem!'; msg = 'Você escapou de quase tudo. Releia o cenário que passou — é justamente o golpe “quase certo” que mais faz vítima. Com a regra de conferir sempre, você fecha essa brecha.'; }
+    else if (score === 3){ title = 'Bom começo — atenção aos detalhes'; msg = 'Você já reconhece os golpes mais óbvios, mas alguns sinais sutis escaparam: pressa disfarçada, número novo e comprovante em tela. Passe pelo Guia completo e refaça o simulador.'; }
+    else { title = 'Hora de reforçar a defesa'; msg = 'Sem problema: é para isso que o simulador existe — errar aqui não custa nada. Leia o Guia completo com calma, combine as regras de ouro com sua equipe e tente de novo. Na vida real, a conferência de 1 minuto é o que separa o susto do prejuízo.'; }
+    resultBox.innerHTML = '<div class="big">' + score + ' de 5</div><h3>' + title + '</h3><p>' + msg + '</p>' +
+      '<button class="btn amber" id="retry-btn">↻ Refazer o simulador</button>' +
+      '<div class="sim-actions" style="justify-content:center"><button class="btn secondary" id="go-guide">Ler o guia completo</button></div>';
+    resultBox.classList.add('show');
+    document.getElementById('retry-btn').addEventListener('click', resetSim);
+    document.getElementById('go-guide').addEventListener('click', function(){
+      document.querySelector('[data-tab="guia"]').click();
+    });
+    resultBox.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  function resetSim(){
+    idx = 0; score = 0;
+    resultBox.classList.remove('show');
+    resultBox.innerHTML = '';
+    quizBox.style.display = '';
+    renderScenario();
+  }
+
+  renderScenario();
+
+  // ---------- CHECKLIST ----------
+  var inputs = document.querySelectorAll('.check-input');
+  var countEl = document.getElementById('check-count');
+  var checkFill = document.getElementById('check-fill');
+  var checkBar = document.getElementById('check-bar');
+  var doneBanner = document.getElementById('check-done');
+  function updateCheck(){
+    var n = 0;
+    inputs.forEach(function(inp){
+      inp.closest('.check-item').classList.toggle('done', inp.checked);
+      if (inp.checked) n++;
+    });
+    countEl.textContent = n + ' de 6 itens conferidos';
+    checkFill.style.width = (n / 6 * 100) + '%';
+    checkBar.setAttribute('aria-valuenow', n);
+    doneBanner.classList.toggle('show', n === 6);
+  }
+  inputs.forEach(function(inp){ inp.addEventListener('change', updateCheck); });
+  updateCheck();
+})();
+</script>
+</body>
+</html>
